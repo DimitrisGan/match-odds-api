@@ -62,7 +62,7 @@ class MatchOddsApiIntegrationTest {
 
         // add a second odd, then try to add the same specifier again
         mockMvc.perform(post(matchUrl + "/odds").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"specifier\":\"1\",\"odd\":2.10}"))
+                        .content("{\"specifier\":\"1\",\"odd\":10.00}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.specifier").value("1"));
         mockMvc.perform(post(matchUrl + "/odds").contentType(MediaType.APPLICATION_JSON)
@@ -74,6 +74,8 @@ class MatchOddsApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sport").value("FOOTBALL"))
                 .andExpect(jsonPath("$.odds", hasSize(2)))
+                .andExpect(content().string(containsString("\"odd\":1.5}")))
+                .andExpect(content().string(containsString("\"odd\":10}")))
                 .andReturn();
         String body = read.getResponse().getContentAsString();
         long oddsId = Long.parseLong(body.replaceAll("(?s).*\"odds\":\\[\\{\"id\":(\\d+).*", "$1"));
