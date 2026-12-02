@@ -2,6 +2,8 @@
 
 REST API for matches and their odds. Java 17, Spring Boot, Spring Data JPA, PostgreSQL, Flyway, Maven.
 
+Assignment: [docs/assignment.pdf](docs/assignment.pdf)
+
 ## Run
 
 ```bash
