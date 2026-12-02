@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: match-odds-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/matchodds}
+    username: ${DB_USERNAME:matchodds}
+    password: ${DB_PASSWORD:matchodds}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
