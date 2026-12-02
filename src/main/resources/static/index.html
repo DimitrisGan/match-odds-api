@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match Odds · Demo UI</title>
+<!--
+  Optional demo UI for the Match Odds API.
+  A single static file served by Spring Boot from /static: no build step, no framework,
+  same origin as the API (so no CORS). Every call goes through api() below and is shown
+  in the "Last request" bar, so the UI doubles as a live view of the REST contract.
+-->
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --text: #1d2330; --muted: #667085; --line: #e4e7ec;
+    --accent: #2563eb; --accent-soft: #e8efff; --danger: #c62828; --danger-soft: #fdecec;
+    --ok: #1b7f4b; --ok-soft: #e7f6ee; --radius: 10px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --panel: #1b2029; --text: #e6e9ef; --muted: #98a2b3; --line: #2c3340;
+      --accent: #6c9cff; --accent-soft: #1f2a44; --danger: #ff7b7b; --danger-soft: #3a1f22;
+      --ok: #5ad19a; --ok-soft: #173326;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+           padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 17px; margin: 0; }
+  header h1 span { color: var(--muted); font-weight: 400; }
+  header nav a { color: var(--accent); text-decoration: none; margin-left: 16px; }
+  main { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); gap: 20px;
+         padding: 20px 24px 90px; max-width: 1400px; margin: 0 auto; }
+  @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .card h2 { font-size: 15px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 12px; }
+  .filters label, form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  input, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+                  border-radius: 7px; padding: 7px 9px; min-width: 0; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--text);
+           border-radius: 7px; padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { color: var(--danger); }
+  button.danger:hover { border-color: var(--danger); background: var(--danger-soft); }
+  button.small { padding: 4px 9px; font-size: 13px; }
+  button:disabled { opacity: .45; cursor: default; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--accent-soft); }
+  tbody tr.selected { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+  td.actions { text-align: right; white-space: nowrap; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; background: var(--accent-soft); color: var(--accent); }
+  .tag.basketball { background: #fff1e6; color: #c25a00; }
+  @media (prefers-color-scheme: dark) { .tag.basketball { background: #3a2716; color: #ffaa5c; } }
+  .muted { color: var(--muted); }
+  .empty { padding: 28px; text-align: center; color: var(--muted); }
+  .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .odds-list { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
+  .odd-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center;
+             padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+  .odd-row .spec { font-weight: 600; }
+  .odd-row .val { font-variant-numeric: tabular-nums; }
+  .inline-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
+  .detail-meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }
+  .detail-meta dt { color: var(--muted); }
+  .detail-meta dd { margin: 0; }
+  dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--text);
+           padding: 20px; width: min(520px, 92vw); }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  dialog h3 { margin: 0 0 14px; font-size: 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  fieldset { border: 1px dashed var(--line); border-radius: 8px; margin: 12px 0 0; padding: 10px; }
+  legend { font-size: 12px; color: var(--muted); padding: 0 4px; }
+  .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .field-error { color: var(--danger); font-size: 12px; min-height: 0; }
+  #toast { position: fixed; right: 20px; bottom: 62px; max-width: 440px; padding: 12px 14px; border-radius: var(--radius);
+           border: 1px solid var(--line); background: var(--panel); box-shadow: 0 8px 28px rgba(0,0,0,.18);
+           display: none; white-space: pre-line; }
+  #toast.error { border-color: var(--danger); background: var(--danger-soft); }
+  #toast.ok { border-color: var(--ok); background: var(--ok-soft); }
+  #toast strong { display: block; margin-bottom: 3px; }
+  #lastRequest { position: fixed; left: 0; right: 0; bottom: 0; padding: 9px 24px; background: var(--panel);
+                 border-top: 1px solid var(--line); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
+                 display: flex; gap: 12px; align-items: center; }
+  #apiDown { margin: 16px 24px 0; padding: 12px 16px; border: 1px solid var(--danger); border-radius: var(--radius);
+             background: var(--danger-soft); }
+  #apiDown a { color: var(--accent); }
+  .status { padding: 1px 7px; border-radius: 5px; font-weight: 600; }
+  .status.s2 { background: var(--ok-soft); color: var(--ok); }
+  .status.s4, .status.s5 { background: var(--danger-soft); color: var(--danger); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Match Odds <span>· demo UI for the REST API</span></h1>
+  <nav>
+    <a href="/swagger-ui.html">Swagger UI</a>
+    <a href="/v3/api-docs">OpenAPI spec</a>
+  </nav>
+</header>
+
+<div id="apiDown" hidden>
+  Cannot reach the API from this page. Open it from the running application at
+  <a href="http://localhost:8080/">http://localhost:8080/</a> (start it with <code>docker compose up -d</code>),
+  not from a file or an IDE preview.
+</div>
+
+<main>
+  <section class="card">
+    <h2>Matches <button class="primary" id="newMatchBtn">+ New match</button></h2>
+
+    <form class="filters" id="filters">
+      <label>Sport
+        <select name="sport">
+          <option value="">All</option>
+          <option value="FOOTBALL">Football</option>
+          <option value="BASKETBALL">Basketball</option>
+        </select>
+      </label>
+      <label>Team <input name="team" placeholder="e.g. PAO" size="12"></label>
+      <label>From <input type="date" name="from"></label>
+      <label>To <input type="date" name="to"></label>
+      <button type="submit">Apply</button>
+      <button type="button" id="clearFilters">Clear</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Time</th><th>Match</th><th>Description</th><th>Sport</th><th></th></tr>
+      </thead>
+      <tbody id="matchRows"></tbody>
+    </table>
+    <div class="empty" id="emptyState" hidden>No matches yet. Create one with “+ New match”.</div>
+
+    <div class="pager">
+      <button class="small" id="prevPage">← Previous</button>
+      <span class="muted" id="pageInfo"></span>
+      <button class="small" id="nextPage">Next →</button>
+    </div>
+  </section>
+
+  <section class="card" id="detail">
+    <h2>Match details</h2>
+    <p class="muted" id="detailEmpty">Select a match to see and manage its odds.</p>
+    <div id="detailBody" hidden>
+      <dl class="detail-meta" id="detailMeta"></dl>
+      <h2 style="margin-top:18px">Odds</h2>
+      <div class="odds-list" id="oddsList"></div>
+      <form class="inline-form" id="addOddForm">
+        <label>Specifier <input name="specifier" placeholder="1, X, 2" required maxlength="20"></label>
+        <label>Odd <input name="odd" type="number" step="0.001" placeholder="1.50" required></label>
+        <button type="submit" class="primary">Add</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<dialog id="matchDialog">
+  <form id="matchForm" method="dialog">
+    <h3 id="matchDialogTitle">New match</h3>
+    <div class="grid2">
+      <label>Team A <input name="team_a" required maxlength="100" placeholder="OSFP"></label>
+      <label>Team B <input name="team_b" required maxlength="100" placeholder="PAO"></label>
+      <label>Date <input name="match_date" type="date" required></label>
+      <label>Time <input name="match_time" type="time" required></label>
+      <label>Sport
+        <select name="sport" required>
+          <option value="FOOTBALL">Football</option>
+          <option value="BASKETBALL">Basketball</option>
+        </select>
+      </label>
+      <label>Description <input name="description" maxlength="255" placeholder="defaults to TEAM_A-TEAM_B"></label>
+    </div>
+    <fieldset id="initialOdds">
+      <legend>Initial odds (optional, created in the same request)</legend>
+      <div class="grid3">
+        <label>1 <input name="odd_1" type="number" step="0.001" placeholder="e.g. 1.80"></label>
+        <label>X <input name="odd_X" type="number" step="0.001" placeholder="e.g. 3.20"></label>
+        <label>2 <input name="odd_2" type="number" step="0.001" placeholder="e.g. 4.50"></label>
+      </div>
+    </fieldset>
+    <div class="field-error" id="matchFormErrors"></div>
+    <div class="dialog-actions">
+      <button type="button" id="cancelMatch">Cancel</button>
+      <button type="submit" class="primary" id="saveMatch">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+<div id="lastRequest"><span class="muted">Last request:</span> <span id="lastRequestText" class="muted">none yet</span></div>
+
+<script>
+"use strict";
+
+const state = { page: 0, size: 10, totalPages: 0, filters: {}, selectedId: null, editingId: null };
+const $ = (sel) => document.querySelector(sel);
+
+/** Small element builder: text always goes through textContent, so API data is never parsed as HTML. */
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else node[key] = value;
+  }
+  for (const child of children.flat()) {
+    if (child != null) node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return node;
+}
+
+/** Every API call goes through here: shows it in the bottom bar and turns problem+json into an Error. */
+async function api(method, url, body) {
+  const options = { method, headers: { Accept: "application/json" } };
+  if (body !== undefined) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch (networkError) {
+    $("#apiDown").hidden = false;
+    throw new Error("The API is not reachable");
+  }
+  showLastRequest(method, url, response.status);
+  const isJson = (response.headers.get("Content-Type") || "").includes("json");
+  if (!isJson && response.status !== 204) {
+    // e.g. an HTML 404 page: this file is not being served by the Spring Boot app
+    $("#apiDown").hidden = false;
+    throw new Error("Unexpected response from " + url);
+  }
+  $("#apiDown").hidden = true;
+  const text = await response.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!response.ok) {
+    const error = new Error((data && data.detail) || response.statusText);
+    error.status = response.status;
+    error.problem = data;
+    throw error;
+  }
+  return data;
+}
+
+function showLastRequest(method, url, status) {
+  const target = $("#lastRequestText");
+  target.className = "";
+  target.replaceChildren(
+    el("strong", {}, method), " ", decodeURIComponent(url), "  →  ",
+    el("span", { class: "status s" + String(status)[0] }, status));
+}
+
+let toastTimer;
+function toast(kind, title, message) {
+  const box = $("#toast");
+  box.className = kind;
+  box.replaceChildren(el("strong", {}, title), message || "");
+  box.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (box.style.display = "none"), kind === "error" ? 7000 : 3000);
+}
+
+/** Formats an RFC 9457 problem detail, including the per-field validation errors. */
+function describeError(error) {
+  const problem = error.problem;
+  if (!problem) return [String(error.status || ""), error.message];
+  const lines = [problem.detail || ""];
+  if (problem.errors) {
+    for (const [field, message] of Object.entries(problem.errors)) lines.push("• " + field + ": " + message);
+  }
+  return [error.status + " " + (problem.title || "Error"), lines.join("\n")];
+}
+
+function showError(error) {
+  const [title, message] = describeError(error);
+  toast("error", title, message);
+}
+
+/* ---------- matches list ---------- */
+
+async function loadMatches() {
+  const params = new URLSearchParams({ page: state.page, size: state.size, sort: "matchDate,asc" });
+  params.append("sort", "matchTime,asc");
+  for (const [key, value] of Object.entries(state.filters)) if (value) params.set(key, value);
+
+  try {
+    const page = await api("GET", "/api/matches?" + params);
+    state.totalPages = page.total_pages;
+    renderMatches(page);
+  } catch (error) {
+    showError(error);
+  }
+}
+
+function renderMatches(page) {
+  const rows = page.content.map((match) => {
+    const row = el("tr", { onclick: () => selectMatch(match.id) },
+      el("td", {}, match.match_date),
+      el("td", {}, match.match_time),
+      el("td", {}, el("strong", {}, match.team_a), " vs ", el("strong", {}, match.team_b)),
+      el("td", { class: "muted" }, match.description),
+      el("td", {}, el("span", { class: "tag " + match.sport.toLowerCase() }, sportLabel(match.sport))),
+      el("td", { class: "actions" },
+        el("button", { class: "small", onclick: (e) => { e.stopPropagation(); openMatchDialog(match.id); } }, "Edit"),
+        " ",
+        el("button", { class: "small danger", onclick: (e) => { e.stopPropagation(); deleteMatch(match); } }, "Delete")));
+    if (match.id === state.selectedId) row.classList.add("selected");
+    row.dataset.id = match.id;
+    return row;
+  });
+  $("#matchRows").replaceChildren(...rows);
+  $("#emptyState").hidden = page.total_elements > 0;
+  $("#pageInfo").textContent = page.total_elements === 0 ? ""
+    : `Page ${page.page + 1} of ${page.total_pages} · ${page.total_elements} match(es)`;
+  $("#prevPage").disabled = page.page === 0;
+  $("#nextPage").disabled = page.page + 1 >= page.total_pages;
+}
+
+const sportLabel = (sport) => sport === "FOOTBALL" ? "Football" : "Basketball";
+
+/* ---------- match details and odds ---------- */
+
+async function selectMatch(id) {
+  state.selectedId = id;
+  document.querySelectorAll("#matchRows tr").forEach((tr) => tr.classList.toggle("selected", Number(tr.dataset.id) === id));
+  try {
+    renderDetail(await api("GET", "/api/matches/" + id));
+  } catch (error) {
+    showError(error);
+    if (error.status === 404) clearDetail();
+  }
+}
+
+function clearDetail() {
+  state.selectedId = null;
+  $("#detailBody").hidden = true;
+  $("#detailEmpty").hidden = false;
+}
+
+function renderDetail(match) {
+  $("#detailEmpty").hidden = true;
+  $("#detailBody").hidden = false;
+  const meta = [["ID", match.id], ["Match", match.team_a + " vs " + match.team_b], ["Description", match.description],
+                ["When", match.match_date + " " + match.match_time], ["Sport", sportLabel(match.sport)]];
+  $("#detailMeta").replaceChildren(...meta.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]));
+
+  const odds = match.odds || [];
+  $("#oddsList").replaceChildren(...(odds.length
+    ? odds.map((odd) => oddRow(match.id, odd))
+    : [el("p", { class: "muted" }, "No odds yet.")]));
+}
+
+function oddRow(matchId, odd) {
+  const row = el("div", { class: "odd-row" },
+    el("span", { class: "spec" }, odd.specifier),
+    el("span", { class: "val" }, Number(odd.odd).toFixed(2)),
+    el("span", {},
+      el("button", { class: "small", onclick: () => editOddInline(row, matchId, odd) }, "Edit"), " ",
+      el("button", { class: "small danger", onclick: () => deleteOdd(matchId, odd) }, "Delete")));
+  return row;
+}
+
+function editOddInline(row, matchId, odd) {
+  const spec = el("input", { value: odd.specifier, maxLength: 20 });
+  const value = el("input", { type: "number", step: "0.001", value: odd.odd });
+  const save = async () => {
+    try {
+      await api("PUT", `/api/matches/${matchId}/odds/${odd.id}`, { specifier: spec.value, odd: value.value });
+      toast("ok", "Odd updated");
+      selectMatch(matchId);
+    } catch (error) {
+      showError(error);
+    }
+  };
+  row.replaceChildren(spec, value,
+    el("span", {}, el("button", { class: "small primary", onclick: save }, "Save"), " ",
+      el("button", { class: "small", onclick: () => selectMatch(matchId) }, "Cancel")));
+  spec.focus();
+}
+
+async function deleteOdd(matchId, odd) {
+  if (!confirm(`Delete odd "${odd.specifier}"?`)) return;
+  try {
+    await api("DELETE", `/api/matches/${matchId}/odds/${odd.id}`);
+    toast("ok", "Odd deleted");
+    selectMatch(matchId);
+  } catch (error) {
+    showError(error);
+  }
+}
+
+$("#addOddForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.target;
+  try {
+    await api("POST", `/api/matches/${state.selectedId}/odds`,
+      { specifier: form.specifier.value, odd: form.odd.value });
+    form.reset();
+    toast("ok", "Odd added");
+    selectMatch(state.selectedId);
+  } catch (error) {
+    showError(error);   // e.g. 409 when the specifier already exists for this match
+  }
+});
+
+/* ---------- create / edit / delete match ---------- */
+
+async function openMatchDialog(id) {
+  const form = $("#matchForm");
+  form.reset();
+  $("#matchFormErrors").textContent = "";
+  state.editingId = id || null;
+  $("#matchDialogTitle").textContent = id ? "Edit match #" + id : "New match";
+  $("#initialOdds").hidden = Boolean(id);   // on update, odds are managed through their own endpoints
+
+  if (id) {
+    try {
+      const match = await api("GET", "/api/matches/" + id);
+      for (const name of ["team_a", "team_b", "match_date", "match_time", "sport", "description"]) {
+        form.elements[name].value = match[name];
+      }
+    } catch (error) {
+      showError(error);
+      return;
+    }
+  }
+  $("#matchDialog").showModal();
+}
+
+$("#matchForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.target;
+  const body = {
+    team_a: form.team_a.value, team_b: form.team_b.value,
+    match_date: form.match_date.value, match_time: form.match_time.value,
+    sport: form.sport.value,
+    description: form.description.value || null
+  };
+  if (!state.editingId) {
+    const odds = ["1", "X", "2"]
+      .map((specifier) => ({ specifier, odd: form.elements["odd_" + specifier].value }))
+      .filter((o) => o.odd !== "");
+    if (odds.length) body.odds = odds;
+  }
+
+  try {
+    const saved = state.editingId
+      ? await api("PUT", "/api/matches/" + state.editingId, body)
+      : await api("POST", "/api/matches", body);
+    $("#matchDialog").close();
+    toast("ok", state.editingId ? "Match updated" : "Match created", saved.description);
+    await loadMatches();
+    selectMatch(saved.id);
+  } catch (error) {
+    const [title, message] = describeError(error);
+    $("#matchFormErrors").textContent = title + " — " + message;   // keep the dialog open so the user can fix it
+  }
+});
+
+async function deleteMatch(match) {
+  if (!confirm(`Delete ${match.description} and all of its odds?`)) return;
+  try {
+    await api("DELETE", "/api/matches/" + match.id);
+    toast("ok", "Match deleted", match.description);
+    if (state.selectedId === match.id) clearDetail();
+    loadMatches();
+  } catch (error) {
+    showError(error);
+  }
+}
+
+/* ---------- wiring ---------- */
+
+$("#newMatchBtn").addEventListener("click", () => openMatchDialog(null));
+$("#cancelMatch").addEventListener("click", () => $("#matchDialog").close());
+$("#filters").addEventListener("submit", (event) => {
+  event.preventDefault();
+  state.filters = Object.fromEntries(new FormData(event.target));
+  state.page = 0;
+  loadMatches();
+});
+$("#clearFilters").addEventListener("click", () => {
+  $("#filters").reset();
+  state.filters = {};
+  state.page = 0;
+  loadMatches();
+});
+$("#prevPage").addEventListener("click", () => { state.page--; loadMatches(); });
+$("#nextPage").addEventListener("click", () => { state.page++; loadMatches(); });
+
+loadMatches();
+</script>
+</body>
+</html>

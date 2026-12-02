@@ -10,6 +10,7 @@ docker compose up --build
 
 - API: http://localhost:8080/api/matches
 - Swagger UI: http://localhost:8080/swagger-ui.html
+- Demo page: http://localhost:8080/
 
 To run without Docker, start PostgreSQL (`docker compose up -d db`) and run `./mvnw spring-boot:run`. The connection can be set with `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`.
 
