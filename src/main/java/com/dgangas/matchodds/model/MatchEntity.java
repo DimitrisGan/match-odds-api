@@ -17,7 +17,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "matches")
-public class Match {
+public class MatchEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,13 +43,13 @@ public class Match {
 
     @OneToMany(mappedBy = "match", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id")
-    private List<MatchOdds> odds = new ArrayList<>();
+    private List<MatchOddsEntity> odds = new ArrayList<>();
 
-    protected Match() {
+    protected MatchEntity() {
     }
 
-    public Match(String description, LocalDate matchDate, LocalTime matchTime,
-                 String teamA, String teamB, Sport sport) {
+    public MatchEntity(String description, LocalDate matchDate, LocalTime matchTime,
+                       String teamA, String teamB, Sport sport) {
         this.description = description;
         this.matchDate = matchDate;
         this.matchTime = matchTime;
@@ -58,12 +58,12 @@ public class Match {
         this.sport = sport;
     }
 
-    public void addOdds(MatchOdds matchOdds) {
+    public void addOdds(MatchOddsEntity matchOdds) {
         odds.add(matchOdds);
         matchOdds.setMatch(this);
     }
 
-    public void removeOdds(MatchOdds matchOdds) {
+    public void removeOdds(MatchOddsEntity matchOdds) {
         odds.remove(matchOdds);
         matchOdds.setMatch(null);
     }
@@ -106,7 +106,7 @@ public class Match {
         return sport;
     }
 
-    public List<MatchOdds> getOdds() {
+    public List<MatchOddsEntity> getOdds() {
         return odds;
     }
 }

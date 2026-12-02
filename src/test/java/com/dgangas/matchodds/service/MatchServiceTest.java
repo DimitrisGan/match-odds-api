@@ -1,6 +1,6 @@
 package com.dgangas.matchodds.service;
 
-import com.dgangas.matchodds.model.Match;
+import com.dgangas.matchodds.model.MatchEntity;
 import com.dgangas.matchodds.model.Sport;
 import com.dgangas.matchodds.exception.DuplicateSpecifierException;
 import com.dgangas.matchodds.exception.ResourceNotFoundException;
@@ -39,14 +39,14 @@ class MatchServiceTest {
 
     @Test
     void createDefaultsDescriptionToTeamNamesAndAttachesOdds() {
-        when(matchRepository.save(any(Match.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(matchRepository.save(any(MatchEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
         MatchRequest request = request(null, " OSFP ", "PAO",
                 List.of(new MatchOddsRequest("1", new BigDecimal("1.80")),
                         new MatchOddsRequest("X", new BigDecimal("3.20"))));
 
         MatchResponse response = matchService.create(request);
 
-        ArgumentCaptor<Match> saved = ArgumentCaptor.forClass(Match.class);
+        ArgumentCaptor<MatchEntity> saved = ArgumentCaptor.forClass(MatchEntity.class);
         verify(matchRepository).save(saved.capture());
         assertThat(saved.getValue().getDescription()).isEqualTo("OSFP-PAO");
         assertThat(saved.getValue().getTeamA()).isEqualTo("OSFP");
@@ -79,7 +79,7 @@ class MatchServiceTest {
         when(matchRepository.findById(7L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> matchService.delete(7L)).isInstanceOf(ResourceNotFoundException.class);
-        verify(matchRepository, never()).delete(any(Match.class));
+        verify(matchRepository, never()).delete(any(MatchEntity.class));
     }
 
     private static MatchRequest request(String description, String teamA, String teamB,

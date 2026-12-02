@@ -1,6 +1,6 @@
 package com.dgangas.matchodds.web.dto;
 
-import com.dgangas.matchodds.model.Match;
+import com.dgangas.matchodds.model.MatchEntity;
 import com.dgangas.matchodds.model.Sport;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
@@ -19,15 +19,15 @@ public record MatchResponse(
         List<MatchOddsResponse> odds
 ) {
 
-    public static MatchResponse summary(Match match) {
+    public static MatchResponse summary(MatchEntity match) {
         return of(match, null);
     }
 
-    public static MatchResponse withOdds(Match match) {
+    public static MatchResponse withOdds(MatchEntity match) {
         return of(match, match.getOdds().stream().map(MatchOddsResponse::from).toList());
     }
 
-    private static MatchResponse of(Match match, List<MatchOddsResponse> odds) {
+    private static MatchResponse of(MatchEntity match, List<MatchOddsResponse> odds) {
         return new MatchResponse(match.getId(), match.getDescription(), match.getMatchDate(),
                 match.getMatchTime(), match.getTeamA(), match.getTeamB(), match.getSport(), odds);
     }

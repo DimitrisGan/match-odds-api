@@ -1,7 +1,7 @@
 package com.dgangas.matchodds.service;
 
-import com.dgangas.matchodds.model.Match;
-import com.dgangas.matchodds.model.MatchOdds;
+import com.dgangas.matchodds.model.MatchEntity;
+import com.dgangas.matchodds.model.MatchOddsEntity;
 import com.dgangas.matchodds.exception.DuplicateSpecifierException;
 import com.dgangas.matchodds.exception.ResourceNotFoundException;
 import com.dgangas.matchodds.repository.MatchOddsRepository;
@@ -38,20 +38,20 @@ public class MatchOddsService {
 
     @Transactional
     public MatchOddsResponse create(Long matchId, MatchOddsRequest request) {
-        Match match = matchRepository.findById(matchId)
+        MatchEntity match = matchRepository.findById(matchId)
                 .orElseThrow(() -> ResourceNotFoundException.match(matchId));
         String specifier = request.specifier().trim();
         if (oddsRepository.existsByMatchIdAndSpecifier(matchId, specifier)) {
             throw new DuplicateSpecifierException(specifier);
         }
-        MatchOdds odds = new MatchOdds(specifier, request.odd());
+        MatchOddsEntity odds = new MatchOddsEntity(specifier, request.odd());
         match.addOdds(odds);
         return MatchOddsResponse.from(oddsRepository.save(odds));
     }
 
     @Transactional
     public MatchOddsResponse update(Long matchId, Long oddsId, MatchOddsRequest request) {
-        MatchOdds odds = getOdds(matchId, oddsId);
+        MatchOddsEntity odds = getOdds(matchId, oddsId);
         String specifier = request.specifier().trim();
         if (oddsRepository.existsByMatchIdAndSpecifierAndIdNot(matchId, specifier, oddsId)) {
             throw new DuplicateSpecifierException(specifier);
@@ -65,7 +65,7 @@ public class MatchOddsService {
         oddsRepository.delete(getOdds(matchId, oddsId));
     }
 
-    private MatchOdds getOdds(Long matchId, Long oddsId) {
+    private MatchOddsEntity getOdds(Long matchId, Long oddsId) {
         requireMatchExists(matchId);
         return oddsRepository.findByIdAndMatchId(oddsId, matchId)
                 .orElseThrow(() -> ResourceNotFoundException.odds(matchId, oddsId));

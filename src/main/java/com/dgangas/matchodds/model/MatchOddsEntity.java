@@ -17,7 +17,7 @@ import java.math.BigDecimal;
 @Table(name = "match_odds",
         uniqueConstraints = @UniqueConstraint(name = "uk_match_odds_match_specifier",
                 columnNames = {"match_id", "specifier"}))
-public class MatchOdds {
+public class MatchOddsEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,7 +25,7 @@ public class MatchOdds {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "match_id", nullable = false)
-    private Match match;
+    private MatchEntity match;
 
     @Column(nullable = false, length = 20)
     private String specifier;
@@ -33,10 +33,10 @@ public class MatchOdds {
     @Column(nullable = false, precision = 8, scale = 3)
     private BigDecimal odd;
 
-    protected MatchOdds() {
+    protected MatchOddsEntity() {
     }
 
-    public MatchOdds(String specifier, BigDecimal odd) {
+    public MatchOddsEntity(String specifier, BigDecimal odd) {
         this.specifier = specifier;
         this.odd = odd;
     }
@@ -46,7 +46,7 @@ public class MatchOdds {
         this.odd = odd;
     }
 
-    void setMatch(Match match) {
+    void setMatch(MatchEntity match) {
         this.match = match;
     }
 
@@ -54,7 +54,7 @@ public class MatchOdds {
         return id;
     }
 
-    public Match getMatch() {
+    public MatchEntity getMatch() {
         return match;
     }
 
