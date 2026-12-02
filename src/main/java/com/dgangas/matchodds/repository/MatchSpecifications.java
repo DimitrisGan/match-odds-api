@@ -5,6 +5,7 @@ import com.dgangas.matchodds.domain.Sport;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDate;
+import java.util.Locale;
 
 public final class MatchSpecifications {
 
@@ -12,7 +13,10 @@ public final class MatchSpecifications {
     }
 
     public static Specification<Match> hasSport(Sport sport) {
-        return (root, query, cb) -> sport == null ? null : cb.equal(root.get("sport"), sport);
+        return (root, query, cb) -> {
+            if (sport == null) return null;
+            return cb.equal(root.get("sport"), sport);
+        };
     }
 
     public static Specification<Match> onOrAfter(LocalDate from) {
@@ -28,7 +32,7 @@ public final class MatchSpecifications {
             if (team == null || team.isBlank()) {
                 return null;
             }
-            String pattern = "%" + team.trim().toLowerCase() + "%";
+            String pattern = "%" + team.trim().toLowerCase(Locale.ROOT) + "%";
             return cb.or(
                     cb.like(cb.lower(root.get("teamA")), pattern),
                     cb.like(cb.lower(root.get("teamB")), pattern));
