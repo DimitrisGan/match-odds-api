@@ -24,6 +24,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/matchodds
       DB_USERNAME: matchodds
       DB_PASSWORD: matchodds
+      SPRING_PROFILES_ACTIVE: demo
     ports:
       - "8080:8080"
 
