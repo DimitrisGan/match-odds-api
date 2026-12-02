@@ -1,8 +1,8 @@
 package com.dgangas.matchodds.service;
 
-import com.dgangas.matchodds.domain.Match;
-import com.dgangas.matchodds.domain.MatchOdds;
-import com.dgangas.matchodds.domain.Sport;
+import com.dgangas.matchodds.model.Match;
+import com.dgangas.matchodds.model.MatchOdds;
+import com.dgangas.matchodds.model.Sport;
 import com.dgangas.matchodds.exception.DuplicateSpecifierException;
 import com.dgangas.matchodds.exception.ResourceNotFoundException;
 import com.dgangas.matchodds.repository.MatchRepository;

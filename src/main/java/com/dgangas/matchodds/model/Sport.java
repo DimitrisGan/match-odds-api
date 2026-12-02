@@ -1,4 +1,4 @@
-package com.dgangas.matchodds.domain;
+package com.dgangas.matchodds.model;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 

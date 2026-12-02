@@ -1,6 +1,6 @@
 package com.dgangas.matchodds.web.dto;
 
-import com.dgangas.matchodds.domain.Sport;
+import com.dgangas.matchodds.model.Sport;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;

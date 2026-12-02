@@ -1,7 +1,7 @@
 package com.dgangas.matchodds.web.dto;
 
-import com.dgangas.matchodds.domain.Match;
-import com.dgangas.matchodds.domain.Sport;
+import com.dgangas.matchodds.model.Match;
+import com.dgangas.matchodds.model.Sport;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.time.LocalDate;

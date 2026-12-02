@@ -1,7 +1,7 @@
 package com.dgangas.matchodds.repository;
 
-import com.dgangas.matchodds.domain.Match;
-import com.dgangas.matchodds.domain.Sport;
+import com.dgangas.matchodds.model.Match;
+import com.dgangas.matchodds.model.Sport;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDate;

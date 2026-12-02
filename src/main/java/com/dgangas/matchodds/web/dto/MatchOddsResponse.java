@@ -1,6 +1,6 @@
 package com.dgangas.matchodds.web.dto;
 
-import com.dgangas.matchodds.domain.MatchOdds;
+import com.dgangas.matchodds.model.MatchOdds;
 
 import java.math.BigDecimal;
 

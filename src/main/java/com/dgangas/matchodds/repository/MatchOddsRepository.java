@@ -1,6 +1,6 @@
 package com.dgangas.matchodds.repository;
 
-import com.dgangas.matchodds.domain.MatchOdds;
+import com.dgangas.matchodds.model.MatchOdds;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

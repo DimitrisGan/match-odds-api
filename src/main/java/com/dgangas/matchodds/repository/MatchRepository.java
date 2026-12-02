@@ -1,6 +1,6 @@
 package com.dgangas.matchodds.repository;
 
-import com.dgangas.matchodds.domain.Match;
+import com.dgangas.matchodds.model.Match;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;

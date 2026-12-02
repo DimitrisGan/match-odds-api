@@ -1,6 +1,6 @@
 package com.dgangas.matchodds.demo;
 
-import com.dgangas.matchodds.domain.Sport;
+import com.dgangas.matchodds.model.Sport;
 import com.dgangas.matchodds.repository.MatchRepository;
 import com.dgangas.matchodds.service.MatchService;
 import com.dgangas.matchodds.web.dto.MatchOddsRequest;

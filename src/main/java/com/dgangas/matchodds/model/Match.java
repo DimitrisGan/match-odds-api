@@ -1,4 +1,4 @@
-package com.dgangas.matchodds.domain;
+package com.dgangas.matchodds.model;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
