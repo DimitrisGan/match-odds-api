@@ -2,7 +2,6 @@ package com.dgangas.matchodds.web;
 
 import com.dgangas.matchodds.exception.DuplicateSpecifierException;
 import com.dgangas.matchodds.exception.ResourceNotFoundException;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -30,12 +29,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(DuplicateSpecifierException.class)
     public ProblemDetail handleDuplicate(DuplicateSpecifierException ex) {
         return problem(HttpStatus.CONFLICT, "Duplicate specifier", ex.getMessage());
-    }
-
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    public ProblemDetail handleIntegrity(DataIntegrityViolationException ex) {
-        return problem(HttpStatus.CONFLICT, "Data integrity violation",
-                "The request conflicts with existing data");
     }
 
     @ExceptionHandler(PropertyReferenceException.class)
