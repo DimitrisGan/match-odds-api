@@ -1,0 +1,63 @@
+### Sample requests (IntelliJ HTTP client / VS Code REST Client)
+@base = http://localhost:8080/api
+
+### Create a match with odds
+POST {{base}}/matches
+Content-Type: application/json
+
+{
+  "description": "OSFP-PAO",
+  "match_date": "2021-03-31",
+  "match_time": "12:00",
+  "team_a": "OSFP",
+  "team_b": "PAO",
+  "sport": "FOOTBALL",
+  "odds": [
+    { "specifier": "1", "odd": 1.80 },
+    { "specifier": "X", "odd": 1.50 },
+    { "specifier": "2", "odd": 4.20 }
+  ]
+}
+
+### List matches (filters and paging are optional)
+GET {{base}}/matches?sport=football&from=2021-03-01&to=2021-03-31&team=osfp&page=0&size=20&sort=matchDate,desc
+
+### Get one match with its odds
+GET {{base}}/matches/1
+
+### Replace a match
+PUT {{base}}/matches/1
+Content-Type: application/json
+
+{
+  "description": "Derby",
+  "match_date": "2021-04-01",
+  "match_time": "20:30",
+  "team_a": "OSFP",
+  "team_b": "PAO",
+  "sport": 1
+}
+
+### Delete a match (and its odds)
+DELETE {{base}}/matches/1
+
+### List the odds of a match
+GET {{base}}/matches/1/odds
+
+### Add an odd
+POST {{base}}/matches/1/odds
+Content-Type: application/json
+
+{ "specifier": "Over 2.5", "odd": 1.95 }
+
+### Get one odd
+GET {{base}}/matches/1/odds/1
+
+### Replace an odd
+PUT {{base}}/matches/1/odds/1
+Content-Type: application/json
+
+{ "specifier": "1", "odd": 1.75 }
+
+### Delete an odd
+DELETE {{base}}/matches/1/odds/1
